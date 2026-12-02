@@ -1,0 +1,94 @@
+--- a/contrib/mod_tls.c
++++ b/contrib/mod_tls.c
+@@ -1160,7 +1160,7 @@
+         char *dns_san;
+         size_t dns_sanlen;
+ 
+-        dns_san = (char *) ASN1_STRING_data(alt_name->d.ia5);
++        dns_san = (char *) ASN1_STRING_get0_data(alt_name->d.ia5);
+         dns_sanlen = strlen(dns_san);
+ 
+         /* Check for subjectAltName values which contain embedded NULs.
+@@ -1230,7 +1230,7 @@
+         char san_ipstr[INET_ADDRSTRLEN + 1] = {'\0'};
+ #endif /* PR_USE_IPV6 */
+ 
+-        san_data = ASN1_STRING_data(alt_name->d.ip);
++        san_data = (unsigned char *) ASN1_STRING_get0_data(alt_name->d.ip);
+         memset(san_ipstr, '\0', sizeof(san_ipstr));
+ 
+         san_datalen = ASN1_STRING_length(alt_name->d.ip);
+@@ -1354,7 +1354,7 @@
+     return 0;
+   }
+ 
+-  cn_str = (char *) ASN1_STRING_data(cn_asn1);
++  cn_str = (char *) ASN1_STRING_get0_data(cn_asn1);
+ 
+   /* Check for CommonName values which contain embedded NULs.  This can cause
+    * verification problems (spoofing), e.g. if the string is
+@@ -4441,7 +4441,7 @@
+      * for details.  So for new enough OpenSSL installations, use the
+      * proper way to clear the error queue state.
+      */
+-    ERR_remove_thread_state(NULL);
++    /* ERR_remove_thread_state() was removed in OpenSSL 1.1. */
+ #else
+     ERR_remove_state(0);
+ #endif /* OpenSSL prior to 1.0.0-beta1 */
+@@ -4469,7 +4469,7 @@
+        * for details.  So for new enough OpenSSL installations, use the
+        * proper way to clear the error queue state.
+        */
+-      ERR_remove_thread_state(NULL);
++      /* ERR_remove_thread_state() was removed in OpenSSL 1.1. */
+ #else
+       ERR_remove_state(0);
+ #endif /* OpenSSL prior to 1.0.0-beta1 */
+@@ -4907,7 +4907,7 @@
+       entry = X509_NAME_get_entry(name, pos);
+       data = X509_NAME_ENTRY_get_data(entry);
+       data_len = ASN1_STRING_length(data);
+-      data_str = ASN1_STRING_data(data);
++      data_str = (unsigned char *) ASN1_STRING_get0_data(data);
+ 
+       /* Watch for any embedded NULs, which can cause verification
+        * problems via spoofing.
+@@ -4949,7 +4949,7 @@
+           unsigned char *data_str = NULL;
+ 
+           data_len = ASN1_STRING_length(name->d.ia5);
+-          data_str = ASN1_STRING_data(name->d.ia5);
++          data_str = (unsigned char *) ASN1_STRING_get0_data(name->d.ia5);
+ 
+           /* Watch for any embedded NULs, which can cause verification
+            * problems via spoofing.
+@@ -5006,7 +5006,7 @@
+ 
+             asn_data = X509_EXTENSION_get_data(ext);
+             asn_datalen = ASN1_STRING_length(asn_data);
+-            asn_datastr = ASN1_STRING_data(asn_data);
++            asn_datastr = (unsigned char *) ASN1_STRING_get0_data(asn_data);
+ 
+             /* Watch for any embedded NULs, which can cause verification
+              * problems via spoofing.
+@@ -5336,7 +5336,7 @@
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+     entry = X509_NAME_get_entry(name, i);
+     nid = OBJ_obj2nid(X509_NAME_ENTRY_get_object(entry));
+-    entry_data = ASN1_STRING_data(X509_NAME_ENTRY_get_data(entry));
++    entry_data = (unsigned char *) ASN1_STRING_get0_data(X509_NAME_ENTRY_get_data(entry));
+     entry_len = ASN1_STRING_length(X509_NAME_ENTRY_get_data(entry));
+ #else
+     entry = sk_X509_NAME_ENTRY_value(name->entries, i);
+--- a/contrib/mod_sftp/crypto.c
++++ b/contrib/mod_sftp/crypto.c
+@@ -1218,7 +1218,7 @@
+      * for details.  So for new enough OpenSSL installations, use the
+      * proper way to clear the error queue state.
+      */
+-    ERR_remove_thread_state(NULL);
++    /* ERR_remove_thread_state() was removed in OpenSSL 1.1. */
+ #else
+     ERR_remove_state(0);
+ #endif /* OpenSSL prior to 1.0.0-beta1 */

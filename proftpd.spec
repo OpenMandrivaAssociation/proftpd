@@ -1,4 +1,4 @@
-%global optflags %{optflags} -Wno-incompatible-function-pointer-types
+%global optflags %{optflags} -Wno-incompatible-function-pointer-types -DOPENSSL_ENGINE_STUBS -Wno-deprecated-declarations
 
 %define _disable_ld_no_undefined 1
 %define _disable_lto 1
@@ -36,6 +36,7 @@ Patch4:		proftpd-1.3.0-installfix.diff
 Patch7:		proftpd-1.3.0-change_pam_name.diff
 Patch40:	mod_gss-1.3.0-format_not_a_string_literal_and_no_format_arguments.diff
 Patch42:	proftpd-1.3.3c-no_-ldes425.diff
+Patch43:	proftpd-1.3.5e-openssl4.patch
 Requires:	pam >= 0.59
 Requires:	setup >= 2.2.0-21mdk
 Requires(post,postun,preun,pre): rpm-helper
@@ -497,13 +498,14 @@ servers, using the libmemcached client library.
 %prep
 %setup -q -a100 -a102 -a103 -a108
 
-%patch0 -p0 -b .logfile_location
-%patch2 -p0 -b .pam
-%patch4 -p1 -b .installfix
-%patch7 -p0 -b .change_pam_name
+%patch 0 -p0 -b .logfile_location
+%patch 2 -p0 -b .pam
+%patch 4 -p1 -b .installfix
+%patch 7 -p0 -b .change_pam_name
 
-%patch40 -p0 -b .format_not_a_string_literal_and_no_format_arguments
-%patch42 -p1 -b .no_-ldes425
+%patch 40 -p0 -b .format_not_a_string_literal_and_no_format_arguments
+%patch 42 -p1 -b .no_-ldes425
+%patch 43 -p1
 
 # Mandriva config
 mkdir -p OpenMandriva
