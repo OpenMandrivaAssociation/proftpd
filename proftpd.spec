@@ -55,7 +55,7 @@ BuildRequires:	krb5-devel
 BuildRequires:	libtool-devel
 BuildRequires:	memcached-devel >= 0.41
 BuildRequires:	mysql-devel
-BuildRequires:	openldap-devel
+BuildRequires:	pkgconfig(ldap)
 BuildRequires:	pam-devel
 BuildRequires:	postgresql-devel
 BuildRequires:	tcp_wrappers-devel
