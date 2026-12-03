@@ -42,6 +42,8 @@ Patch44:	proftpd-1.3.5e-openssl4-sess.patch
 # AES-CTR ciphers OpenSSL provides, and pass SIG components in the
 # documented order.
 Patch45:	proftpd-1.3.5e-openssl4-ctr.patch
+# Perl 4 getopts.pl is gone. Getopt::Std sets the same option variables.
+Patch46:	proftpd-1.3.5e-getopts.patch
 Requires:	pam >= 0.59
 Requires:	setup >= 2.2.0-21mdk
 Requires(post,postun,preun,pre): rpm-helper
@@ -513,6 +515,7 @@ servers, using the libmemcached client library.
 %patch 43 -p1
 %patch 44 -p1
 %patch 45 -p1
+%patch 46 -p0
 
 # Mandriva config
 mkdir -p OpenMandriva

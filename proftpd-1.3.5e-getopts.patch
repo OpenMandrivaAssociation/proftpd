@@ -1,0 +1,60 @@
+--- contrib/xferstats.holger-preiss
++++ contrib/xferstats.holger-preiss
+@@ -66,8 +66,8 @@
+ $opt_t = 1;
+ $opt_l = 3;
+ 
+-require 'getopts.pl';
+-&Getopts('f:rahdD:l:s:A:iotu:e');
++use Getopt::Std;
++getopts('f:rahdD:l:s:A:iotu:e');
+ 
+ if ($opt_r) { $real = 1;}
+ if ($opt_a) { $anon = 1;}
+@@ -209,8 +209,8 @@
+ }
+ close LOG;
+ 
+-@syslist = keys(systemfiles);
+-@dates = sort datecompare keys(xferbytes);
++@syslist = keys(%systemfiles);
++@dates = sort datecompare keys(%xferbytes);
+ 
+ if ($xferfiles == 0) {die "There was no data to process.\n";}
+ 
+@@ -244,7 +244,7 @@
+ 
+ # sort daily traffic by bytes sendt
+ #foreach $date ( sort datecompare keys(nbytes) ) {
+-foreach $date ( sort datecompare keys(xferbytes) ) {
++foreach $date ( sort datecompare keys(%xferbytes) ) {
+ 
+    $nfiles = $xferfiles{$date};
+    $nbytes = $xferbytes{$date};
+@@ -279,7 +279,7 @@
+ $~ = line2;
+ 
+ # sort total transfer for each archive by # files transfered
+-foreach $section ( sort bytecompare keys(groupfiles) ) {
++foreach $section ( sort bytecompare keys(%groupfiles) ) {
+ 
+    $files = $groupfiles{$section};
+    $bytes = $groupbytes{$section};
+@@ -311,7 +311,7 @@
+ $~ = line3;
+ 
+ # sort amount per domain by files
+-foreach $domain ( sort domnamcompare keys(domainfiles) ) {
++foreach $domain ( sort domnamcompare keys(%domainfiles) ) {
+ 
+    $files = $domainfiles{$domain};
+    $bytes = $domainbytes{$domain};
+@@ -353,7 +353,7 @@
+ $~ = line8;
+ 
+ # sort hourly transmission by sent bytes
+-foreach $time ( sort keys(xfertbytes) ) {
++foreach $time ( sort keys(%xfertbytes) ) {
+ 
+    $nfiles   = $xfertfiles{$time};
+    $nbytes   = $xfertbytes{$time};
