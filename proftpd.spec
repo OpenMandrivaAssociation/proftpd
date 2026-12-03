@@ -37,6 +37,7 @@ Patch7:		proftpd-1.3.0-change_pam_name.diff
 Patch40:	mod_gss-1.3.0-format_not_a_string_literal_and_no_format_arguments.diff
 Patch42:	proftpd-1.3.3c-no_-ldes425.diff
 Patch43:	proftpd-1.3.5e-openssl4.patch
+Patch44:	proftpd-1.3.5e-openssl4-sess.patch
 Requires:	pam >= 0.59
 Requires:	setup >= 2.2.0-21mdk
 Requires(post,postun,preun,pre): rpm-helper
@@ -506,6 +507,7 @@ servers, using the libmemcached client library.
 %patch 40 -p0 -b .format_not_a_string_literal_and_no_format_arguments
 %patch 42 -p1 -b .no_-ldes425
 %patch 43 -p1
+%patch 44 -p1
 
 # Mandriva config
 mkdir -p OpenMandriva

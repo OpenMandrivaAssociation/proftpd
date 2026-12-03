@@ -1,0 +1,60 @@
+--- a/contrib/mod_tls.c	2026-12-03 02:49:43.928224905 +0100
++++ b/contrib/mod_tls.c	2026-12-03 02:47:49.773380449 +0100
+@@ -5453,7 +5453,7 @@
+     v = pstrdup(main_server->pool, buf);
+     pr_env_set(main_server->pool, k, v);
+ 
+-    if (serial->length < 4) {
++    if (ASN1_STRING_length(serial) < 4) {
+       memset(buf, '\0', sizeof(buf));
+       snprintf(buf, sizeof(buf) - 1, "%lu", ASN1_INTEGER_get(serial));
+       buf[sizeof(buf)-1] = '\0';
+@@ -6581,7 +6581,7 @@
+       }
+ 
+       *((char **) push_array(ocsp_urls)) = pstrdup(tmp_pool,
+-        (char *) desc->location->d.uniformResourceIdentifier->data);
++        (char *) ASN1_STRING_get0_data(desc->location->d.uniformResourceIdentifier));
+     }
+   }
+ 
+--- a/contrib/mod_tls_shmcache.c	2026-12-03 02:49:43.928764722 +0100
++++ b/contrib/mod_tls_shmcache.c	2026-12-03 02:47:49.569377781 +0100
+@@ -820,7 +820,7 @@
+ }
+ 
+ static int shmcache_add_large_sess(tls_sess_cache_t *cache,
+-    unsigned char *sess_id, unsigned int sess_id_len, time_t expires,
++    const unsigned char *sess_id, unsigned int sess_id_len, time_t expires,
+     SSL_SESSION *sess, int sess_len) {
+   struct shmcache_large_entry *entry = NULL;
+ 
+@@ -890,7 +890,7 @@
+   return 0;
+ }
+ 
+-static int shmcache_add(tls_sess_cache_t *cache, unsigned char *sess_id,
++static int shmcache_add(tls_sess_cache_t *cache, const unsigned char *sess_id,
+     unsigned int sess_id_len, time_t expires, SSL_SESSION *sess) {
+   register unsigned int i;
+   unsigned int h, idx, last;
+--- a/contrib/mod_tls_memcache.c	2026-12-03 02:49:43.929036805 +0100
++++ b/contrib/mod_tls_memcache.c	2026-12-03 02:47:49.821381076 +0100
+@@ -416,7 +416,7 @@
+ }
+ 
+ static int tls_mcache_add_large_sess(tls_sess_cache_t *cache,
+-    unsigned char *sess_id, unsigned int sess_id_len, time_t expires,
++    const unsigned char *sess_id, unsigned int sess_id_len, time_t expires,
+     SSL_SESSION *sess, int sess_len) {
+   struct mcache_large_entry *entry = NULL;
+ 
+@@ -500,7 +500,7 @@
+   return 0;
+ }
+ 
+-static int tls_mcache_add(tls_sess_cache_t *cache, unsigned char *sess_id,
++static int tls_mcache_add(tls_sess_cache_t *cache, const unsigned char *sess_id,
+     unsigned int sess_id_len, time_t expires, SSL_SESSION *sess) {
+   struct mcache_entry entry;
+   int sess_len;
