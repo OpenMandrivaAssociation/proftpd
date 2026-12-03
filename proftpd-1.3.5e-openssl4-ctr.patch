@@ -1,0 +1,233 @@
+--- a/contrib/mod_sftp/crypto.c
++++ b/contrib/mod_sftp/crypto.c
+@@ -296,6 +296,10 @@
+ }
+ 
+ static const EVP_CIPHER *get_bf_ctr_cipher(void) {
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++  /* The custom cipher constructor was removed. No provider cipher exists. */
++  return NULL;
++#else
+   EVP_CIPHER *cipher;
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+@@ -328,6 +332,7 @@
+ #endif /* prior to OpenSSL-1.1.0 */
+ 
+   return cipher;
++#endif /* OpenSSL 3 removed the custom cipher constructor */
+ }
+ 
+ #if OPENSSL_VERSION_NUMBER > 0x000907000L
+@@ -462,6 +467,10 @@
+ }
+ 
+ static const EVP_CIPHER *get_des3_ctr_cipher(void) {
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++  /* The custom cipher constructor was removed. No provider cipher exists. */
++  return NULL;
++#else
+   EVP_CIPHER *cipher;
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+@@ -505,6 +514,7 @@
+ #endif /* prior to OpenSSL-1.1.0 */
+ 
+   return cipher;
++#endif /* OpenSSL 3 removed the custom cipher constructor */
+ }
+ 
+ /* AES CTR mode implementation */
+@@ -679,6 +689,18 @@
+ }
+ 
+ static const EVP_CIPHER *get_aes_ctr_cipher(int key_len) {
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++  switch (key_len) {
++    case 16:
++      return EVP_aes_128_ctr();
++    case 24:
++      return EVP_aes_192_ctr();
++    case 32:
++      return EVP_aes_256_ctr();
++    default:
++      return NULL;
++  }
++#else
+   EVP_CIPHER *cipher;
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+@@ -723,6 +745,7 @@
+ #endif /* prior to OpenSSL-1.1.0 */
+ 
+   return cipher;
++#endif /* OpenSSL 3 provides AES-CTR directly */
+ }
+ 
+ static int update_umac(EVP_MD_CTX *ctx, const void *data, size_t len) {
+@@ -788,6 +811,10 @@
+ }
+ 
+ static const EVP_MD *get_umac_digest(void) {
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++  /* The custom digest constructor was removed. */
++  return NULL;
++#else
+   EVP_MD *md;
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+@@ -819,6 +846,7 @@
+ #endif /* prior to OpenSSL-1.1.0 */
+ 
+   return md;
++#endif /* OpenSSL 3 removed the custom digest constructor */
+ }
+ #endif /* OpenSSL older than 0.9.7 */
+ 
+@@ -830,14 +858,16 @@
+     if (strcmp(ciphers[i].name, name) == 0) {
+       const EVP_CIPHER *cipher;
+ 
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
+       if (strncmp(name, "blowfish-ctr", 13) == 0) {
+         cipher = get_bf_ctr_cipher();
+ 
+-#if OPENSSL_VERSION_NUMBER > 0x000907000L
+       } else if (strncmp(name, "3des-ctr", 9) == 0) {
+         cipher = get_des3_ctr_cipher();
+ 
+-      } else if (strncmp(name, "aes256-ctr", 11) == 0) {
++      } else
++#endif
++      if (strncmp(name, "aes256-ctr", 11) == 0) {
+         cipher = get_aes_ctr_cipher(32);
+ 
+       } else if (strncmp(name, "aes192-ctr", 11) == 0) {
+@@ -845,7 +875,6 @@
+ 
+       } else if (strncmp(name, "aes128-ctr", 11) == 0) {
+         cipher = get_aes_ctr_cipher(16);
+-#endif /* OpenSSL older than 0.9.7 */
+ 
+       } else {
+         cipher = ciphers[i].get_type();
+@@ -946,14 +975,14 @@
+             } else {
+               /* The CTR modes are special cases. */
+ 
+-              if (strncmp(ciphers[j].name, "blowfish-ctr", 13) == 0 ||
+-                  strncmp(ciphers[j].name, "3des-ctr", 9) == 0
+-#if OPENSSL_VERSION_NUMBER > 0x000907000L
+-                  || strncmp(ciphers[j].name, "aes256-ctr", 11) == 0 ||
+-                  strncmp(ciphers[j].name, "aes192-ctr", 11) == 0 ||
+-                  strncmp(ciphers[j].name, "aes128-ctr", 11) == 0
++              if (
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
++                  strncmp(ciphers[j].name, "blowfish-ctr", 13) == 0 ||
++                  strncmp(ciphers[j].name, "3des-ctr", 9) == 0 ||
+ #endif
+-                  ) {
++                  strncmp(ciphers[j].name, "aes256-ctr", 11) == 0 ||
++                  strncmp(ciphers[j].name, "aes192-ctr", 11) == 0 ||
++                  strncmp(ciphers[j].name, "aes128-ctr", 11) == 0) {
+                 res = pstrcat(p, res, *res ? "," : "",
+                   pstrdup(p, ciphers[j].name), NULL);
+        
+@@ -999,14 +1028,14 @@
+           } else {
+             /* The CTR modes are special cases. */
+ 
+-            if (strncmp(ciphers[i].name, "blowfish-ctr", 13) == 0 ||
+-                strncmp(ciphers[i].name, "3des-ctr", 9) == 0
+-#if OPENSSL_VERSION_NUMBER > 0x000907000L
+-                || strncmp(ciphers[i].name, "aes256-ctr", 11) == 0 ||
+-                strncmp(ciphers[i].name, "aes192-ctr", 11) == 0 ||
+-                strncmp(ciphers[i].name, "aes128-ctr", 11) == 0
++            if (
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
++                strncmp(ciphers[i].name, "blowfish-ctr", 13) == 0 ||
++                strncmp(ciphers[i].name, "3des-ctr", 9) == 0 ||
+ #endif
+-                ) {
++                strncmp(ciphers[i].name, "aes256-ctr", 11) == 0 ||
++                strncmp(ciphers[i].name, "aes192-ctr", 11) == 0 ||
++                strncmp(ciphers[i].name, "aes128-ctr", 11) == 0) {
+               res = pstrcat(p, res, *res ? "," : "",
+                 pstrdup(p, ciphers[i].name), NULL);
+ 
+@@ -1072,11 +1101,14 @@
+ 
+             } else {
+               /* The umac-64 digest is a special case. */
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
+               if (strncmp(digests[j].name, "umac-64@openssh.com", 12) == 0) {
+                 res = pstrcat(p, res, *res ? "," : "",
+                   pstrdup(p, digests[j].name), NULL);
+ 
+-              } else {
++              } else
++#endif
++              {
+                 pr_trace_msg(trace_channel, 3,
+                   "unable to use '%s' digest: Unsupported by OpenSSL",
+                   digests[j].name);
+@@ -1118,11 +1150,14 @@
+ 
+           } else {
+             /* The umac-64 digest is a special case. */
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
+             if (strncmp(digests[i].name, "umac-64@openssh.com", 12) == 0) {
+               res = pstrcat(p, res, *res ? "," : "",
+                 pstrdup(p, digests[i].name), NULL);
+ 
+-            } else {
++            } else
++#endif
++            {
+               pr_trace_msg(trace_channel, 3,
+                 "unable to use '%s' digest: Unsupported by OpenSSL",
+                 digests[i].name);
+--- a/contrib/mod_sftp/keys.c
++++ b/contrib/mod_sftp/keys.c
+@@ -2489,7 +2489,7 @@
+   pr_memscrub(dgst, dgstlen);
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+-  DSA_SIG_get0(&sig_r, &sig_s, sig);
++  DSA_SIG_get0(sig, (const BIGNUM **)&sig_r, (const BIGNUM **)&sig_s);
+ #else
+   sig_r = sig->r;
+   sig_s = sig->s;
+@@ -2645,7 +2645,7 @@
+    */
+ 
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+-  ECDSA_SIG_get0(&sig_r, &sig_s, sig);
++  ECDSA_SIG_get0(sig, (const BIGNUM **)&sig_r, (const BIGNUM **)&sig_s);
+ #else
+   sig_r = sig->r;
+   sig_s = sig->s;
+@@ -2931,7 +2931,8 @@
+ 
+     dsa_sig = DSA_SIG_new();
+ #if OPENSSL_VERSION_NUMBER >= 0x10100000L
+-    DSA_SIG_get0(&sig_r, &sig_s, dsa_sig);
++    sig_r = NULL;
++    sig_s = NULL;
+ #else
+     sig_r = dsa_sig->r;
+     sig_s = dsa_sig->s;
+@@ -3023,13 +3024,6 @@
+     sig = (unsigned char *) sftp_msg_read_data(p, &signature, &signaturelen,
+       sig_len);
+ 
+-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+-    ECDSA_SIG_get0(&sig_r, &sig_s, ecdsa_sig);
+-#else
+-    sig_r = ecdsa_sig->r;
+-    sig_s = ecdsa_sig->s;
+-#endif /* prior to OpenSSL-1.1.0 */
+-
+     sig_r = sftp_msg_read_mpint(p, &sig, &sig_len);
+     if (sig_r == NULL) {
+       (void) pr_log_writefile(sftp_logfd, MOD_SFTP_VERSION,
